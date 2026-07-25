@@ -1,8 +1,5 @@
 import { NextResponse } from "next/server";
 
-// Usamos require en lugar de import para evitar problemas de resolución
-const mercadopago = require('mercadopago');
-
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -15,15 +12,22 @@ export async function POST(request: Request) {
       );
     }
 
-    // Configurar el SDK con el token (debe estar en .env.local)
-    mercadopago.configure({
-      access_token: process.env.MP_ACCESS_TOKEN,
-    });
+    // Token de acceso (desde variables de entorno)
+    const accessToken = process.env.MP_ACCESS_TOKEN;
 
+    if (!accessToken) {
+      console.error("MP_ACCESS_TOKEN no configurado");
+      return NextResponse.json(
+        { error: "Token de Mercado Pago no configurado" },
+        { status: 500 }
+      );
+    }
+
+    // Construir la preferencia
     const preference = {
       items: [
         {
-          title,
+          title: title,
           unit_price: Number(price),
           quantity: Number(quantity),
         },
@@ -34,13 +38,36 @@ export async function POST(request: Request) {
         pending: "https://linajestudio.cl/pendiente",
       },
       auto_return: "approved",
+      payment_methods: {
+        installments: 12,
+        default_installments: 1,
+      },
+      binary_mode: true,
     };
 
-    const response = await mercadopago.preferences.create(preference);
+    // Llamar a la API de Mercado Pago directamente
+    const response = await fetch("https://api.mercadopago.com/checkout/preferences", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify(preference),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Error en Mercado Pago:", data);
+      return NextResponse.json(
+        { error: data.message || "Error al crear preferencia" },
+        { status: response.status }
+      );
+    }
 
     return NextResponse.json({
-      id: response.body.id,
-      init_point: response.body.init_point,
+      id: data.id,
+      init_point: data.init_point,
     });
   } catch (error) {
     console.error("Error al crear preferencia:", error);

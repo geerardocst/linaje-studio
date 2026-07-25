@@ -1,21 +1,30 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Ignorar errores de ESLint y TypeScript en producción
   eslint: {
     ignoreDuringBuilds: true,
   },
   typescript: {
     ignoreBuildErrors: true,
   },
-  // Headers de seguridad
   async headers() {
+    // Solo aplicar CSP en producción
+    if (process.env.NODE_ENV === "development") {
+      return [];
+    }
     return [
       {
         source: "/(.*)",
         headers: [
           {
             key: "Content-Security-Policy",
-            value: "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.mercadopago.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.mercadopago.com; font-src 'self'; connect-src 'self' https://api.mercadopago.com;",
+            value: `
+              default-src 'self';
+              script-src 'self' 'unsafe-inline' https://www.mercadopago.com;
+              style-src 'self' 'unsafe-inline';
+              img-src 'self' data: https://*.mercadopago.com;
+              font-src 'self';
+              connect-src 'self' https://api.mercadopago.com;
+            `.replace(/\s+/g, ' ').trim(),
           },
           {
             key: "X-Content-Type-Options",

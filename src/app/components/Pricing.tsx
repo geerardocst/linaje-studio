@@ -25,7 +25,7 @@ const products = [
     rating: "5.0 ★★★★★",
     deliveryTime: "Entrega 24h",
     hook: "Convierte más visitas en clientes reales y acelera tus ventas.",
-    basePrice: 250000,
+    basePrice: 50,
     idealFor: [
       "Campañas Meta & TikTok Ads",
       "Google Search Ads",
@@ -165,7 +165,17 @@ export default function Pricing() {
   const [isLoading, setIsLoading] = useState(false);
   const numeroWhatsApp = "+56963711995";
 
-  const currentProduct = products.find((p) => p.id === activeTab) || products[0];
+  const currentProduct =
+    products.find((p) => p.id === activeTab) || products[0];
+
+  // FALLBACK SEGURO: si no hay producto, mostrar error
+  if (!currentProduct) {
+    return (
+      <div className="text-center py-20 text-red-500">
+        Error: No se encontraron productos.
+      </div>
+    );
+  }
 
   const calculateTotal = () => {
     const addonsTotal = currentProduct.addons
@@ -195,23 +205,9 @@ export default function Pricing() {
     }).format(amount);
   };
 
-  const getWhatsAppURL = () => {
-    const activeAddonsList = currentProduct.addons
-      .filter((a) => selectedAddons.includes(a.id))
-      .map((a) => `+ ${a.name}`)
-      .join("\n");
-
-    const message = `${currentProduct.whatsappMsg}\n\n*Precio Total:* ${formatCLP(
-      calculateTotal()
-    )} CLP + IVA${
-      activeAddonsList ? `\n*Extras Incluidos:*\n${activeAddonsList}` : ""
-    }\n\n¿Cuáles son los pasos a seguir?`;
-
-    return `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(
-      message
-    )}`;
-  };
-
+  // ============================================================
+  // HANDLE BUY - LLAMA A LA API DE MERCADO PAGO
+  // ============================================================
   const handleBuy = async () => {
     setIsLoading(true);
     try {
@@ -279,7 +275,7 @@ export default function Pricing() {
           })}
         </div>
 
-        {/* TARJETA DE PRODUCTO CON ANIMACIÓN */}
+        {/* TARJETA DE PRODUCTO */}
         <div className="w-full max-w-4xl mb-20">
           <AnimatePresence mode="wait">
             <motion.div
@@ -483,7 +479,7 @@ export default function Pricing() {
           </AnimatePresence>
         </div>
 
-        {/* SECCIÓN: ¿CÓMO FUNCIONA? (fuera del motion) */}
+        {/* SECCIÓN: ¿CÓMO FUNCIONA? */}
         <div className="w-full max-w-4xl pt-8 border-t border-slate-200/60">
           <div className="text-center mb-10">
             <span className="text-[#6D28D9] uppercase text-[10px] tracking-widest font-extrabold px-3 py-1 rounded-full border border-[#7C3AED]/20 bg-[#7C3AED]/10 inline-block mb-2">
