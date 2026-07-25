@@ -1,17 +1,11 @@
 import { NextResponse } from "next/server";
-import * as nodemailer from "nodemailer";
+import nodemailer from "nodemailer";
 
 export async function POST(request: Request) {
-  console.log("📨 API /api/enviar-formulario llamada");
-
   try {
-    const body = await request.json();
-    console.log("📝 Datos recibidos:", body);
-
-    const { nombre, email, telefono, empresa, descripcion } = body;
+    const { nombre, email, telefono, empresa, descripcion, archivoUrl } = await request.json();
 
     if (!nombre || !email || !telefono || !descripcion) {
-      console.log("❌ Campos faltantes");
       return NextResponse.json(
         { error: "Todos los campos son obligatorios" },
         { status: 400 }
@@ -21,27 +15,20 @@ export async function POST(request: Request) {
     const emailUser = process.env.EMAIL_USER;
     const emailPass = process.env.EMAIL_PASS;
 
-    console.log("📧 EMAIL_USER:", emailUser);
-    console.log("🔑 EMAIL_PASS presente:", !!emailPass);
-
     if (!emailUser || !emailPass) {
-      console.log("❌ Variables de entorno faltantes");
       return NextResponse.json(
         { error: "Configuración de correo incompleta" },
         { status: 500 }
       );
     }
 
-    // Configurar Nodemailer
-    const transporter = nodemailer.createTransport({
+    const transporter = nodemailer.createTransporter({
       service: "gmail",
       auth: {
         user: emailUser,
         pass: emailPass,
       },
     });
-
-    console.log("📤 Enviando correo a admin...");
 
     // Correo para ti (admin)
     await transporter.sendMail({
@@ -56,10 +43,9 @@ export async function POST(request: Request) {
         <p><strong>Empresa:</strong> ${empresa || "No especificada"}</p>
         <p><strong>Descripción:</strong></p>
         <p>${descripcion}</p>
+        ${archivoUrl ? `<p><strong>Archivo adjunto:</strong> <a href="${archivoUrl}" target="_blank">${archivoUrl}</a></p>` : ""}
       `,
     });
-
-    console.log("✅ Correo a admin enviado");
 
     // Correo de confirmación para el cliente
     await transporter.sendMail({
@@ -69,20 +55,16 @@ export async function POST(request: Request) {
       html: `
         <h2>¡Hola ${nombre}!</h2>
         <p>Hemos recibido tu formulario y los detalles de tu proyecto.</p>
+        ${archivoUrl ? `<p>Hemos recibido tu archivo: <a href="${archivoUrl}" target="_blank">Ver archivo</a></p>` : ""}
         <p>En las próximas 24 horas te contactaremos para coordinar los siguientes pasos.</p>
-        <p><strong>Resumen de tu proyecto:</strong></p>
-        <p>${descripcion}</p>
-        <p>Mientras tanto, puedes visitar nuestro sitio: <a href="https://linajestudio.cl">linajestudio.cl</a></p>
         <p>¡Estamos emocionados de trabajar contigo!</p>
         <p>— El equipo de Linaje Studio</p>
       `,
     });
 
-    console.log("✅ Correo a cliente enviado");
-
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("❌ Error completo:", error);
+    console.error("Error:", error);
     return NextResponse.json(
       { error: "Error al enviar el mensaje" },
       { status: 500 }
