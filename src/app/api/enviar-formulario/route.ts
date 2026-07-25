@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 const nodemailer = require("nodemailer");
 
+export const runtime = 'nodejs';
+
 export async function POST(request: Request) {
   console.log("📨 API llamada");
 
