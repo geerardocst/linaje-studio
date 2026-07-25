@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
+    "@sendgrid/mail": "^8.1.6",
     "@studio-freight/lenis": "^1.0.42",
     "@studio-freight/react-lenis": "^0.0.47",
     "@types/matter-js": "^0.20.2",
@@ -23,7 +24,7 @@
     "matter-js": "^0.20.0",
     "mercadopago": "^3.0.0",
     "next": "^15.5.21",
-    "nodemailer": "^9.0.3",
+    "nodemailer": "^6.9.13",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-hook-form": "^7.80.0",

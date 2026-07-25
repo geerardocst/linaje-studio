@@ -1,9 +1,14 @@
 import { NextResponse } from "next/server";
-import nodemailer from "nodemailer";
+
+// 👇 Usamos require
+const nodemailer = require("nodemailer");
 
 export async function POST(request: Request) {
+  console.log("📨 API llamada");
+
   try {
-    const { nombre, email, telefono, empresa, descripcion, archivoUrl } = await request.json();
+    const body = await request.json();
+    const { nombre, email, telefono, empresa, descripcion, archivoUrl } = body;
 
     if (!nombre || !email || !telefono || !descripcion) {
       return NextResponse.json(
@@ -16,13 +21,23 @@ export async function POST(request: Request) {
     const emailPass = process.env.EMAIL_PASS;
 
     if (!emailUser || !emailPass) {
+      console.error("❌ Variables de entorno faltantes");
       return NextResponse.json(
         { error: "Configuración de correo incompleta" },
         { status: 500 }
       );
     }
 
-    const transporter = nodemailer.createTransporter({
+    // ✅ CORRECCIÓN: createTransport (sin "er" al final)
+    if (!nodemailer || typeof nodemailer.createTransport !== "function") {
+      console.error("❌ nodemailer no está cargado correctamente");
+      return NextResponse.json(
+        { error: "Error interno del servidor" },
+        { status: 500 }
+      );
+    }
+
+    const transporter = nodemailer.createTransport({
       service: "gmail",
       auth: {
         user: emailUser,
@@ -30,7 +45,6 @@ export async function POST(request: Request) {
       },
     });
 
-    // Correo para ti (admin)
     await transporter.sendMail({
       from: emailUser,
       to: emailUser,
@@ -47,7 +61,6 @@ export async function POST(request: Request) {
       `,
     });
 
-    // Correo de confirmación para el cliente
     await transporter.sendMail({
       from: emailUser,
       to: email,
@@ -62,11 +75,12 @@ export async function POST(request: Request) {
       `,
     });
 
+    console.log("✅ Correos enviados correctamente");
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Error:", error);
+    console.error("❌ Error completo:", error);
     return NextResponse.json(
-      { error: "Error al enviar el mensaje" },
+      { error: `Error al enviar: ${error.message || "Error desconocido"}` },
       { status: 500 }
     );
   }

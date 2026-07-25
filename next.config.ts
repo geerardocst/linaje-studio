@@ -7,7 +7,6 @@ const nextConfig = {
     ignoreBuildErrors: true,
   },
   async headers() {
-    // Solo aplicar CSP en producción
     if (process.env.NODE_ENV === "development") {
       return [];
     }
