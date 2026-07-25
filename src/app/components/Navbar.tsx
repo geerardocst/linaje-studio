@@ -1,93 +1,128 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { X } from "lucide-react";
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useLenis } from '@studio-freight/react-lenis';
+import { Menu, X } from 'lucide-react'; // Iconos para el menú móvil
 
 export default function Navbar() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const lenis = useLenis();
+  const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
+
+  const numeroWhatsApp = "+56963711995";
+  const mensajeWa = "Hola! Vengo de su sitio web y me gustaría recibir una asesoría gratuita.";
+  const urlWhatsapp = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeWa)}`;
+
+  const handleScroll = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    setIsOpen(false); // Cierra el menú móvil si está abierto
+
+    if (pathname === '/') {
+      e.preventDefault();
+      
+      if (targetId === '#hero') {
+        lenis?.scrollTo(0, {
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+      } else {
+        lenis?.scrollTo(targetId, {
+          duration: 1.2,
+          easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+      }
+    }
+  };
 
   return (
-    <>
-      {/* Menú Flotante - Más abajo (top-12) y proporciones más grandes */}
-      <div className="fixed top-12 left-0 w-full z-50 flex justify-center px-4">
-        <nav className="bg-black/80 backdrop-blur-md border border-white/10 px-10 py-4 md:py-5 rounded-full flex items-center gap-8 md:gap-12 shadow-2xl">
-          <a href="#" className="text-white font-bold tracking-tighter text-xl md:text-2xl">
-            LINAJE<span className="text-[#CCFF00]">.</span>
-          </a>
-          
-          {/* Enlaces más grandes y espaciados */}
-          <div className="hidden md:flex items-center gap-8 text-base font-medium text-gray-300">
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">Expertise</a>
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">Trabajo</a>
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">El Estudio</a>
-          </div>
-          
-          {/* Botón más grande y clickeable */}
-          <button 
-            onClick={() => setIsModalOpen(true)}
-            className="bg-[#CCFF00] text-black px-6 py-3 md:px-8 md:py-3.5 rounded-full text-sm md:text-base font-bold hover:scale-105 transition-transform"
+    <nav className="fixed top-6 left-1/2 -translate-x-1/2 z-[100] w-[90%] md:w-auto">
+      <div className="bg-[#2A2A2A] rounded-full px-6 py-3 flex items-center justify-between gap-6 md:gap-12 shadow-2xl border border-white/10 relative">
+        
+        {/* LOGO (Lleva al Hero o al Inicio) */}
+        <Link href="/" onClick={(e) => handleScroll(e, '#hero')}>
+          <img 
+            src="/LOGO-OFICIAL.png" 
+            alt="Linaje" 
+            className="h-7 md:h-8 object-contain cursor-pointer" /* 👈 Logo más grande en mobile */
+          />
+        </Link>
+
+        {/* ENLACES DEL MENÚ (DESKTOP) */}
+        <div className="hidden md:flex items-center gap-8 text-white/90 text-sm font-medium">
+          <Link 
+            href="/#portafolio" 
+            onClick={(e) => handleScroll(e, '#portafolio')}
+            className="hover:text-[#CCFF00] transition-colors"
+          >
+            Portafolio
+          </Link>
+          <Link 
+            href="/#servicios" 
+            onClick={(e) => handleScroll(e, '#servicios')}
+            className="hover:text-[#CCFF00] transition-colors"
+          >
+            Servicios
+          </Link>
+          <Link 
+            href="/#estudio" 
+            onClick={(e) => handleScroll(e, '#estudio')}
+            className="hover:text-[#CCFF00] transition-colors"
+          >
+            El Estudio
+          </Link>
+        </div>
+
+        {/* CONTENEDOR BOTONES DERECHA MÓVIL/DESKTOP */}
+        <div className="flex items-center gap-3">
+          {/* BOTÓN CTA */}
+          <a 
+            href={urlWhatsapp} 
+            target="_blank" 
+            rel="noopener noreferrer" 
+            className="bg-[#CCFF00] text-black px-4 md:px-6 py-2 md:py-2.5 rounded-full font-bold text-xs md:text-sm hover:bg-white transition-colors whitespace-nowrap"
           >
             Asesoría gratis
+          </a>
+
+          {/* BOTÓN HAMBURGUESA (SOLO MÓVIL) */}
+          <button 
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden text-white p-1 focus:outline-none"
+            aria-label="Abrir menú"
+          >
+            {isOpen ? <X size={24} /> : <Menu size={24} />}
           </button>
-        </nav>
-      </div>
+        </div>
 
-      {/* --- EL MODAL (Popup) --- */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-            
-            {/* Fondo oscuro con Blur */}
-            <motion.div 
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setIsModalOpen(false)}
-              className="absolute inset-0 bg-black/60 backdrop-blur-md cursor-pointer"
-            />
-
-            {/* Cuadro del Modal */}
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: 20 }}
-              className="relative w-full max-w-md bg-[#EAEAEA] rounded-[2rem] p-8 md:p-12 text-center text-black shadow-2xl z-10"
+        {/* MENÚ DESPLEGABLE FLOTANTE (MÓVIL) */}
+        {isOpen && (
+          <div className="absolute top-16 left-0 w-full bg-[#2A2A2A] border border-white/10 rounded-2xl p-6 flex flex-col gap-5 text-center shadow-2xl md:hidden z-50">
+            <Link 
+              href="/#portafolio" 
+              onClick={(e) => handleScroll(e, '#portafolio')}
+              className="text-white text-base font-semibold hover:text-[#CCFF00]"
             >
-              <button 
-                onClick={() => setIsModalOpen(false)}
-                className="absolute top-6 right-6 p-2 bg-black/5 rounded-full hover:bg-black/10 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-
-              <h3 className="text-2xl md:text-3xl font-bold tracking-tight mb-2">
-                Empecemos tu proyecto
-              </h3>
-              <p className="text-black/60 text-sm mb-8 font-medium">
-                Contáctanos por el medio que prefieras :)
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-                <a 
-                  href="mailto:hola@linaje.studio" 
-                  className="w-full sm:w-auto bg-[#CCFF00] text-black px-6 py-3 rounded-full font-bold text-sm hover:scale-105 transition-transform"
-                >
-                  hola@linaje.studio
-                </a>
-                <a 
-                  href="https://wa.me/5211234567890" 
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto bg-black text-white px-8 py-3 rounded-full font-bold text-sm hover:scale-105 transition-transform"
-                >
-                  WhatsApp
-                </a>
-              </div>
-            </motion.div>
+              Portafolio
+            </Link>
+            <Link 
+              href="/#servicios" 
+              onClick={(e) => handleScroll(e, '#servicios')}
+              className="text-white text-base font-semibold hover:text-[#CCFF00]"
+            >
+              Servicios
+            </Link>
+            <Link 
+              href="/#estudio" 
+              onClick={(e) => handleScroll(e, '#estudio')}
+              className="text-white text-base font-semibold hover:text-[#CCFF00]"
+            >
+              El Estudio
+            </Link>
           </div>
         )}
-      </AnimatePresence>
-    </>
+
+      </div>
+    </nav>
   );
 }

@@ -21,7 +21,7 @@ export default function Footer() {
           </motion.h2>
           
           <motion.a 
-            href="mailto:hola@linaje.studio"
+            href="mailto:gerardocastro.ds@gmail.com"
             initial={{ opacity: 0, scale: 0.8 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true }}
@@ -36,9 +36,22 @@ export default function Footer() {
         <div className="flex flex-col md:flex-row justify-between items-center pt-8 border-t border-white/10 text-white/50 text-sm gap-4">
           <p>© {new Date().getFullYear()} LINAJE Studio. Todos los derechos reservados.</p>
           <div className="flex gap-8">
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">Instagram</a>
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">LinkedIn</a>
-            <a href="#" className="hover:text-[#CCFF00] transition-colors">Behance</a>
+            <a 
+              href="https://www.instagram.com/linaje_estudio/" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="hover:text-[#CCFF00] transition-colors"
+            >
+              Instagram
+            </a>
+            <a 
+              href="#" 
+              target="_blank" 
+              rel="noopener noreferrer" 
+              className="hover:text-[#CCFF00] transition-colors"
+            >
+              LinkedIn
+            </a>
           </div>
         </div>
       </div>
