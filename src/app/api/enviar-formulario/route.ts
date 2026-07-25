@@ -1,6 +1,4 @@
 import { NextResponse } from "next/server";
-
-// 👇 Usamos require
 const nodemailer = require("nodemailer");
 
 export async function POST(request: Request) {
@@ -20,6 +18,9 @@ export async function POST(request: Request) {
     const emailUser = process.env.EMAIL_USER;
     const emailPass = process.env.EMAIL_PASS;
 
+    console.log("📧 EMAIL_USER:", emailUser);
+    console.log("🔑 EMAIL_PASS configurado:", !!emailPass);
+
     if (!emailUser || !emailPass) {
       console.error("❌ Variables de entorno faltantes");
       return NextResponse.json(
@@ -28,23 +29,29 @@ export async function POST(request: Request) {
       );
     }
 
-    // ✅ CORRECCIÓN: createTransport (sin "er" al final)
-    if (!nodemailer || typeof nodemailer.createTransport !== "function") {
-      console.error("❌ nodemailer no está cargado correctamente");
+    // ✅ Usamos createTransport (con "t" al final, no "r")
+    if (typeof nodemailer.createTransport !== "function") {
+      console.error("❌ nodemailer.createTransport no es una función");
       return NextResponse.json(
         { error: "Error interno del servidor" },
         { status: 500 }
       );
     }
 
+    // Configuración más robusta (con host y puerto explícitos)
     const transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true, // true para 465, false para otros puertos
       auth: {
         user: emailUser,
         pass: emailPass,
       },
     });
 
+    console.log("🚀 Transporter creado");
+
+    // Correo para admin
     await transporter.sendMail({
       from: emailUser,
       to: emailUser,
@@ -61,6 +68,9 @@ export async function POST(request: Request) {
       `,
     });
 
+    console.log("✅ Correo a admin enviado");
+
+    // Correo de confirmación para cliente
     await transporter.sendMail({
       from: emailUser,
       to: email,
@@ -75,7 +85,8 @@ export async function POST(request: Request) {
       `,
     });
 
-    console.log("✅ Correos enviados correctamente");
+    console.log("✅ Correo a cliente enviado");
+
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("❌ Error completo:", error);
