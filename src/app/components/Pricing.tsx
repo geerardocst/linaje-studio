@@ -25,7 +25,7 @@ const products = [
     rating: "5.0 ★★★★★",
     deliveryTime: "Entrega 24h",
     hook: "Convierte más visitas en clientes reales y acelera tus ventas.",
-    basePrice: 50,
+    basePrice: 250000,
     idealFor: [
       "Campañas Meta & TikTok Ads",
       "Google Search Ads",

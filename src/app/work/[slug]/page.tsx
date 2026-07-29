@@ -22,6 +22,8 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
   
   // Calcular cuál es el siguiente proyecto (si es el último, vuelve al primero)
   const nextProject = projectsData[(currentIndex + 1) % projectsData.length];
+  
+  
 
   return (
     <main className="w-full bg-[#FAFAFA] min-h-screen text-black">
@@ -58,10 +60,26 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         </div>
       </section>
 
-      {/* Imagen Principal (Hero) */}
+         {/* Imagen Principal (Hero) - Video o Imagen */}
       <section className="w-full py-12 px-4 md:px-12">
         <div className="w-full h-[50vh] md:h-[80vh] rounded-2xl overflow-hidden relative bg-gray-200">
-          <img src={project.heroImage} alt={project.title} className="w-full h-full object-cover" />
+          {project.videoUrl ? (
+            <video
+              src={project.videoUrl}
+              className="w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={project.heroImage || project.thumbnail}
+            />
+          ) : (
+            <img
+              src={project.heroImage}
+              alt={project.title}
+              className="w-full h-full object-cover"
+            />
+          )}
         </div>
       </section>
 

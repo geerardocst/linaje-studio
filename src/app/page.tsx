@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
+import QuienesSomos from "./components/QuienesSomos"; 
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import Metrics from "./components/Metrics";
@@ -11,6 +12,7 @@ export default function Home() {
     <main className="bg-black text-white">
       <Navbar />
       <Hero />
+      <QuienesSomos />
       <Projects />
       <Services />
       <Metrics />

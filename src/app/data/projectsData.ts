@@ -81,55 +81,55 @@ export const projectsData: Project[] = [
     category: "Contenido Visual & Social Media",
     year: "2026",
     thumbnail: "/social-media/img4.png",
-    heroImage: "/konabil/Konabil-mockup-1080x1080.jpg",
+    heroImage: "/social-media/img_redes_01.jpeg",
     description: "Diseño gráfico, dirección de arte y creación de contenido visual en formato vertical (Stories/Post) pensado para potenciar la presencia de marca en Instagram y TikTok.",
     gallery: [
       {
         id: "img-1",
-        title: "Lanzamiento de Campaña",
-        imageUrl: "/social-media/img1.png",
-        formatLabel: "Instagram Story / TikTok",
-        aspectRatio: "1080x1920",
+        title: "Enerlife",
+        imageUrl: "/social-media/img-1.png",
+        formatLabel: "Instagram Post",
+        aspectRatio: "1080x1350",
         aspectClass: "aspect-[9/16]",
       },
       {
         id: "img-2",
-        title: "Promoción Productos",
-        imageUrl: "/social-media/img2.png",
-        formatLabel: "Instagram Story",
+        title: "Enerfile",
+        imageUrl: "/social-media/img-2.png",
+        formatLabel: "Instagram Post",
         aspectRatio: "1080x1920",
         aspectClass: "aspect-[9/16]",
       },
       {
         id: "img-3",
-        title: "Branding Visual Post",
-        imageUrl: "/social-media/img4.png",
-        formatLabel: "Feed Portrait",
+        title: "Aquitana",
+        imageUrl: "/social-media/img-3.png",
+        formatLabel: "Instagram Post",
         aspectRatio: "1080x1350",
         aspectClass: "aspect-[4/5]",
       },
       {
         id: "img-4",
         title: "Infografía Informativa",
-        imageUrl: "/social-media/img4.png",
-        formatLabel: "Instagram Story",
-        aspectRatio: "1080x1920",
+        imageUrl: "/social-media/img-4.png",
+        formatLabel: "Instagram Post",
+        aspectRatio: "1080x1350",
         aspectClass: "aspect-[9/16]",
       },
       {
         id: "img-5",
         title: "Anuncio de Ofertas",
-        imageUrl: "/social-media/img5.png",
-        formatLabel: "Feed Portrait",
+        imageUrl: "/social-media/img-5.png",
+        formatLabel: "Instagram Post",
         aspectRatio: "1080x1350",
         aspectClass: "aspect-[4/5]",
       },
       {
         id: "img-6",
         title: "Llamado a la Acción (CTA)",
-        imageUrl: "/social-media/img6.png",
-        formatLabel: "Instagram Story",
-        aspectRatio: "1080x1920",
+        imageUrl: "/social-media/img-6.png",
+        formatLabel: "Instagram Post",
+        aspectRatio: "1080x1350",
         aspectClass: "aspect-[9/16]",
       },
     ]
@@ -154,12 +154,12 @@ export const projectsData: Project[] = [
   },
   {
     slug: "reels",
-    title: "REELS PUBLICITARIOS Y",
-    highlightedWord: "Video Ads",
+    title: "REELS",
+    highlightedWord: " y Video Ads",
     category: "Producción Audiovisual & Motion Graphics",
     year: "2026",
     thumbnail: "/videos/numbuzin-reel.mp4",
-    heroImage: "/konabil/Konabil-mockup-1080x1080.jpg",
+    videoUrl: "/videos/portada-1.mp4",
     description: "Secuencias animadas que muestran desde el logotipo de tu marca, y narran lo que buscas mostrar al mundo; integrando un poco de la historia de tu marca en cada video.",
     reels: [
       {
@@ -179,10 +179,27 @@ export const projectsData: Project[] = [
       {
         id: "reel-3",
         title: "Ofertas Cyber 2x $16.990",
-        videoUrl: "/videos/Motion03.mp4",
+        videoUrl: "/videos/sokobox-1.mp4",
+        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+        aspectRatio: "9:16"
+      },
+      {
+        id: "reel-4",
+        title: "Ofertas Cyber 2x $16.990",
+        videoUrl: "/videos/reels-prodcutos.mp4",
+        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+        aspectRatio: "9:16"
+      },
+      {
+        id: "reel-5",
+        title: "Ofertas Cyber 2x $16.990",
+        videoUrl: "/videos/testi-3.mp4",
         poster: "/konabil/Konabil-mockup-1080x1080.jpg",
         aspectRatio: "9:16"
       }
+      
+
+      
     ]
   }
 ];

@@ -7,7 +7,7 @@ import { ChevronDown } from 'lucide-react';
 const pillarsData = [
   {
     id: "01",
-    title: "Brand Strategy & Identity System",
+    title: "Branding e Identidad Visual",
     summary: "Construimos los cimientos de autoridad para que el negocio no comunique por 'accidente'.",
     subServices: [
       { name: "Brand Strategy & Messaging", text: "Define el propósito y tono antes de publicar; evita subir contenido aleatorio." },
@@ -17,7 +17,7 @@ const pillarsData = [
   },
   {
     id: "02",
-    title: "Digital Experience & Conversion",
+    title: "Sitios Web y Experiencia Digital",
     summary: "Estructuramos ecosistemas digitales diseñados para guiar al usuario hacia la compra.",
     subServices: [
       { name: "UI / UX Design", text: "Ecosistemas web y apps intuitivas que facilitan el aterrizaje desde redes sociales." },
@@ -27,7 +27,7 @@ const pillarsData = [
   },
   {
     id: "03",
-    title: "Strategic Content & Social Media",
+    title: "Contenido para Redes Sociales",
     summary: "Producción audiovisual y feed con intención comercial y alto valor percibido.",
     subServices: [
       { name: "Social Media & Feed Design", text: "Plantillas y estética que comunica orden y profesionalismo desde el primer segundo." },
