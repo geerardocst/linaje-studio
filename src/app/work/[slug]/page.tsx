@@ -61,27 +61,28 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
       </section>
 
          {/* Imagen Principal (Hero) - Video o Imagen */}
-      <section className="w-full py-12 px-4 md:px-12">
-        <div className="w-full h-[50vh] md:h-[80vh] rounded-2xl overflow-hidden relative bg-gray-200">
-          {project.videoUrl ? (
-            <video
-              src={project.videoUrl}
-              className="w-full h-full object-cover"
-              autoPlay
-              muted
-              loop
-              playsInline
-              poster={project.heroImage || project.thumbnail}
-            />
-          ) : (
-            <img
-              src={project.heroImage}
-              alt={project.title}
-              className="w-full h-full object-cover"
-            />
-          )}
-        </div>
-      </section>
+     {/* Imagen Principal (Hero) - Video o Imagen */}
+<section className="w-full py-12 px-4 md:px-12">
+  <div className="w-full h-[50vh] md:h-[80vh] rounded-2xl overflow-hidden relative bg-gray-200">
+    {project.videoUrl ? (
+      <video
+        src={project.videoUrl}
+        className="w-full h-full object-cover"
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster={project.heroImage || project.thumbnail}
+      />
+    ) : (
+      <img
+        src={project.heroImage || project.thumbnail}
+        alt={project.title}
+        className="w-full h-full object-cover"
+      />
+    )}
+  </div>
+</section>
 
       {/* Descripción / El Desafío */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-24">

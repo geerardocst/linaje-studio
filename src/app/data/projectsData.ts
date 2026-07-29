@@ -162,44 +162,41 @@ export const projectsData: Project[] = [
     videoUrl: "/videos/portada-1.mp4",
     description: "Secuencias animadas que muestran desde el logotipo de tu marca, y narran lo que buscas mostrar al mundo; integrando un poco de la historia de tu marca en cada video.",
     reels: [
-      {
-        id: "reel-1",
-        title: "Informe de Resultados",
-        videoUrl: "/videos/Motion08.mp4",
-        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
-        aspectRatio: "9:16"
-      },
-      {
-        id: "reel-2",
-        title: "Bicicletas y Motos eléctricas",
-        videoUrl: "/videos/Motion02.mp4",
-        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
-        aspectRatio: "9:16"
-      },
-      {
-        id: "reel-3",
-        title: "Ofertas Cyber 2x $16.990",
-        videoUrl: "/videos/sokobox-1.mp4",
-        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
-        aspectRatio: "9:16"
-      },
-      {
-        id: "reel-4",
-        title: "Ofertas Cyber 2x $16.990",
-        videoUrl: "/videos/reels-prodcutos.mp4",
-        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
-        aspectRatio: "9:16"
-      },
-      {
-        id: "reel-5",
-        title: "Ofertas Cyber 2x $16.990",
-        videoUrl: "/videos/testi-3.mp4",
-        poster: "/konabil/Konabil-mockup-1080x1080.jpg",
-        aspectRatio: "9:16"
-      }
-      
-
-      
-    ]
+  {
+    id: "reel-1",
+    title: "Informe de Resultados",
+    videoUrl: "/videos/Motion08.mp4",
+    poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+    aspectRatio: "9:16"
+  },
+  {
+    id: "reel-2",
+    title: "Bicicletas y Motos eléctricas",
+    videoUrl: "/videos/Motion02.mp4",
+    poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+    aspectRatio: "9:16"
+  },
+  {
+    id: "reel-3",
+    title: "Ofertas Cyber 2x $16.990",
+    videoUrl: "/videos/Motion08.mp4", // Usa un video que sí existe
+    poster: "/konabil/Konabil-mockup-1080x1080.jpg", // Usa imagen, no video
+    aspectRatio: "9:16"
+  },
+  {
+    id: "reel-4",
+    title: "Ofertas Cyber 2x $16.990",
+    videoUrl: "/videos/Motion08.mp4", // Corregido: "reels-products.mp4" no existe
+    poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+    aspectRatio: "9:16"
+  },
+  {
+    id: "reel-5",
+    title: "Ofertas Cyber 2x $16.990",
+    videoUrl: "/videos/Motion08.mp4",
+    poster: "/konabil/Konabil-mockup-1080x1080.jpg",
+    aspectRatio: "9:16"
+  }
+]
   }
 ];
