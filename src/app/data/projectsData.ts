@@ -179,21 +179,21 @@ export const projectsData: Project[] = [
   {
     id: "reel-3",
     title: "Ofertas Cyber 2x $16.990",
-    videoUrl: "/videos/Motion08.mp4", // Usa un video que sí existe
+    videoUrl: "/videos/sokobox-1.mp4", // Usa un video que sí existe
     poster: "/konabil/Konabil-mockup-1080x1080.jpg", // Usa imagen, no video
     aspectRatio: "9:16"
   },
   {
     id: "reel-4",
     title: "Ofertas Cyber 2x $16.990",
-    videoUrl: "/videos/Motion08.mp4", // Corregido: "reels-products.mp4" no existe
+    videoUrl: "/videos/test-1.mp4", // Corregido: "reels-products.mp4" no existe
     poster: "/konabil/Konabil-mockup-1080x1080.jpg",
     aspectRatio: "9:16"
   },
   {
     id: "reel-5",
     title: "Ofertas Cyber 2x $16.990",
-    videoUrl: "/videos/Motion08.mp4",
+    videoUrl: "/videos/reels-productos.mp4",
     poster: "/konabil/Konabil-mockup-1080x1080.jpg",
     aspectRatio: "9:16"
   }

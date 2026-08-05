@@ -21,24 +21,22 @@ export default function Hero() {
   const touchStartPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const handleCircleAction = (anchorIndex: string) => {
-    if (isDraggingRef.current) return;
+  if (isDraggingRef.current) return;
 
-    const targetElement = document.getElementById("servicios");
-    
-    if (targetElement) {
-      // @ts-ignore
-      if (window.lenis) {
-        // @ts-ignore
-        window.lenis.scrollTo(targetElement);
-      } else {
-        targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
+  const targetElement = document.getElementById("servicios");
+  
+  if (targetElement) {
+    // Scroll seguro (con o sin Lenis)
+    if (typeof window !== 'undefined' && window.lenis) {
+      window.lenis.scrollTo(targetElement);
+    } else {
+      targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+  }
 
-    const event = new CustomEvent("openPillar", { detail: { index: parseInt(anchorIndex) } });
-    window.dispatchEvent(event);
-  };
-
+  const event = new CustomEvent("openPillar", { detail: { index: parseInt(anchorIndex) } });
+  window.dispatchEvent(event);
+};
   useEffect(() => {
     if (!sceneRef.current) return;
 
@@ -120,9 +118,9 @@ export default function Hero() {
 
     const bodies = adjustedConcepts.map((c) => {
       return Bodies.circle(c.x, c.y, c.radius, {
-        restitution: 0.8,
-        friction: 0.005,
-        frictionAir: 0.03,
+        restitution: 0.95,
+        friction: 0.001,
+        frictionAir: 0.003,
         density: 0.01,
       });
     });
@@ -134,7 +132,7 @@ export default function Hero() {
     const mouseConstraint = MouseConstraint.create(engine, {
       mouse: mouse,
       constraint: {
-        stiffness: 0.15,
+        stiffness: 0.6,
         render: { visible: false },
       },
     });
@@ -320,7 +318,7 @@ export default function Hero() {
               border: "1px solid rgba(255, 255, 255, 0.4)",
             }}
           >
-            <span className="text-black text-[10px] md:text-sm font-bold uppercase tracking-widest pointer-events-none px-4 whitespace-pre-wrap leading-relaxed drop-shadow-sm">
+            <span className="text-black text-text-xs md:text-sm font-bold uppercase tracking-widest pointer-events-none px-4 whitespace-pre-wrap leading-relaxed drop-shadow-sm">
               {c.text}
             </span>
           </div>
