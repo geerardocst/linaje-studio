@@ -1,27 +1,40 @@
 "use client";
 
-import { ReactLenis } from '@studio-freight/react-lenis';
+import { useEffect } from "react";
+import Lenis from "lenis";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-export default function SmoothScroll({ children }: { children: React.ReactNode }) {
-  return (
-    <ReactLenis 
-      root 
-      options={{
-        lerp: 0.07, // 0.07 da un efecto premium "pesado" pero sin romper la navegación
-        duration: 1.2, // Tiempo máximo de viaje para anclas
-        smoothWheel: true, // Activado para rueda del mouse (Desktop)
-        smoothTouch: false, // ¡LA CLAVE! Desactivado para dedos (Móvil usa su scroll nativo)
-      }}
-    >
-      {children}
-    </ReactLenis>
-  );
+gsap.registerPlugin(ScrollTrigger);
 
-  // Dentro del useEffect o callback de inicialización de Lenis en SmoothScroll.tsx
-useEffect(() => {
-  if (lenis) {
-    // @ts-ignore
-    window.lenis = lenis;
-  }
-}, [lenis]);
+export default function SmoothScroll({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  useEffect(() => {
+    const lenis = new Lenis({
+      lerp: 0.08,
+      duration: 1.2,
+      smoothWheel: true,
+      wheelMultiplier: 0.9,
+    });
+
+    // Sincroniza Lenis con GSAP ScrollTrigger
+    lenis.on("scroll", ScrollTrigger.update);
+
+    const update = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+
+    gsap.ticker.add(update);
+    gsap.ticker.lagSmoothing(0);
+
+    return () => {
+      gsap.ticker.remove(update);
+      lenis.destroy();
+    };
+  }, []);
+
+  return <>{children}</>;
 }

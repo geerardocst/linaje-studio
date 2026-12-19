@@ -13,17 +13,14 @@ function MobileVideo({ src, poster }: { src: string; poster?: string }) {
     const video = videoRef.current;
     if (!video) return;
 
-    // Configuración directa en el nodo DOM (Bypassa restricciones de iOS)
     video.defaultMuted = true;
     video.muted = true;
     video.playsInline = true;
 
-    // Intento de reproducción forzada
     const playVideo = async () => {
       try {
         await video.play();
       } catch (err) {
-        // Fallback por si el sistema operativo bloquea la reproducción
         console.log("Autoplay bloqueado por el sistema", err);
       }
     };
@@ -43,10 +40,12 @@ function MobileVideo({ src, poster }: { src: string; poster?: string }) {
       webkit-playsinline="true"
       x5-playsinline="true"
       preload="auto"
-      className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out pointer-events-none"
+      className="w-full h-full object-cover opacity-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out pointer-events-none"
     />
   );
 }
+
+const easeOut = [0.22, 1, 0.36, 1] as const;
 
 export default function Projects() {
   const carouselData = [...projectsData, ...projectsData];
@@ -60,17 +59,24 @@ export default function Projects() {
   };
 
   return (
-    <section 
-      id="portafolio"
-      className="relative w-full bg-black text-white py-20 md:py-32 overflow-hidden flex flex-col justify-center"
+    <section
+      id="trabajos"
+      className="relative w-full bg-[#FFFFFF] text-[#111111] py-20 md:py-32 overflow-hidden flex flex-col justify-center"
     >
       <div className="max-w-[1400px] w-full mx-auto px-6 md:px-12 mb-8 md:mb-16 select-none">
-        <h2 className="text-4xl md:text-8xl font-black uppercase tracking-tighter leading-none">
-          NUESTROS TRABAJOS<span className="text-[#CCFF00]">✺</span>
-        </h2>
+        <motion.h2
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: easeOut }}
+          className="text-4xl md:text-8xl font-black uppercase tracking-tighter leading-none text-[#111111]"
+        >
+          NUESTROS TRABAJOS
+          <span className="text-[#CCFF00]">✺</span>
+        </motion.h2>
       </div>
 
-      <div 
+      <div
         ref={containerRef}
         onWheel={handleWheel}
         onMouseEnter={() => setIsPaused(true)}
@@ -79,7 +85,7 @@ export default function Projects() {
         onTouchEnd={() => setIsPaused(false)}
         className="w-full overflow-x-auto scrollbar-none flex items-center cursor-grab active:cursor-grabbing select-none"
         style={{
-          WebkitOverflowScrolling: 'touch',
+          WebkitOverflowScrolling: "touch",
         }}
       >
         <motion.div
@@ -94,40 +100,52 @@ export default function Projects() {
           }}
         >
           {carouselData.map((project, index) => (
-            <Link
+            <motion.div
               key={`${project.slug}-${index}`}
-              href={`/work/${project.slug}`}
-              className="group block flex-shrink-0 w-[75vw] sm:w-[320px] md:w-[380px]"
-              draggable={false}
+              initial={{ opacity: 0, y: 40, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{
+                duration: 0.65,
+                ease: easeOut,
+                delay: (index % projectsData.length) * 0.08,
+              }}
+              className="flex-shrink-0 w-[75vw] sm:w-[320px] md:w-[380px]"
             >
-              {/* Tarjeta Visual */}
-              <div className="w-full aspect-[9/12] bg-zinc-900 rounded-3xl overflow-hidden shadow-2xl relative border border-white/10 group-hover:border-[#CCFF00]/50 transition-colors duration-500">
-                {project.thumbnail.endsWith(".mp4") ? (
-                  <MobileVideo 
-                    src={project.thumbnail} 
-                    poster={project.heroImage} 
-                  />
-                ) : (
-                  <img
-                    src={project.thumbnail}
-                    alt={project.title}
-                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out pointer-events-none"
-                  />
-                )}
-              </div>
+              <Link
+                href={`/work/${project.slug}`}
+                className="group block w-full"
+                draggable={false}
+              >
+                {/* Tarjeta Visual */}
+                <div className="w-full aspect-[9/12] bg-[#F5F5F2] rounded-3xl overflow-hidden shadow-[0_14px_40px_rgba(0,0,0,0.08)] relative border border-black/10 group-hover:border-[#CCFF00] transition-all duration-500">
+                  {project.thumbnail.endsWith(".mp4") ? (
+                    <MobileVideo
+                      src={project.thumbnail}
+                      poster={project.heroImage}
+                    />
+                  ) : (
+                    <img
+                      src={project.thumbnail}
+                      alt={project.title}
+                      className="w-full h-full object-cover opacity-95 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 ease-out pointer-events-none"
+                    />
+                  )}
+                </div>
 
-              {/* Textos descriptivos */}
-              <div className="mt-4 px-1">
-                <p className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-indigo-400 mb-1">
-                  {project.category}
-                </p>
-                <h3 className="text-xl md:text-2xl font-black uppercase tracking-tighter text-white group-hover:text-[#CCFF00] transition-colors leading-tight">
-                  {project.highlightedWord
-                    ? `${project.title} ${project.highlightedWord}`
-                    : project.title}
-                </h3>
-              </div>
-            </Link>
+                {/* Textos descriptivos en negro */}
+                <div className="mt-4 px-1">
+                  <p className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-black/50 mb-1">
+                    {project.category}
+                  </p>
+                  <h3 className="text-xl md:text-2xl font-black uppercase tracking-tighter leading-tight text-[#111111] group-hover:opacity-60 transition-opacity">
+                    {project.highlightedWord
+                      ? `${project.title} ${project.highlightedWord}`
+                      : project.title}
+                  </h3>
+                </div>
+              </Link>
+            </motion.div>
           ))}
         </motion.div>
       </div>

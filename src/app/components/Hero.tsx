@@ -1,329 +1,279 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
-import Matter from "matter-js";
+import React, { useRef, useState } from "react";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 
-const conceptsData = [
-  { id: "c1", text: "IDENTIDAD\nVISUAL", baseRadius: 130, x: 200, y: 200, anchor: "0" },
-  { id: "c2", text: "SOCIAL MEDIA\n& FEED", baseRadius: 150, x: 500, y: 150, anchor: "2" },
-  { id: "c3", text: "PRODUCTO\nDIGITAL", baseRadius: 140, x: 800, y: 300, anchor: "1" },
-  { id: "c4", text: "UX / UI\nDESIGN", baseRadius: 160, x: 300, y: 500, anchor: "1" },
-  { id: "c5", text: "MOTION\nGRAPHICS", baseRadius: 140, x: 700, y: 600, anchor: "2" },
-  { id: "c6", text: "BRANDING\nESTRATÉGICO", baseRadius: 130, x: 1000, y: 400, anchor: "0" },
-  { id: "c7", text: "DESARROLLO\nWEB3", baseRadius: 120, x: 100, y: 600, anchor: "1" },
+gsap.registerPlugin(ScrollTrigger);
+
+const galleryImages = [
+  "/konabil/Konabil-mockup-1080x1080.jpg",
+  "/mytoli/img_branding_01.webp",
+  "/procrecer/procrecer-1.jpg",
+  "/social-media/img4.png",
+  "/konabil/Konabil-mockup-1920x1080-2.jpg",
 ];
 
-export default function Hero() {
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const circleRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const [concepts, setConcepts] = useState(conceptsData);
-  const isDraggingRef = useRef(false);
-  const touchStartPosRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
+const easeOut = [0.22, 1, 0.36, 1] as const;
 
-  const handleCircleAction = (anchorIndex: string) => {
-  if (isDraggingRef.current) return;
-
-  const targetElement = document.getElementById("servicios");
-  
-  if (targetElement) {
-    // Scroll seguro (con o sin Lenis)
-    if (typeof window !== 'undefined' && window.lenis) {
-      window.lenis.scrollTo(targetElement);
-    } else {
-      targetElement.scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-  }
-
-  const event = new CustomEvent("openPillar", { detail: { index: parseInt(anchorIndex) } });
-  window.dispatchEvent(event);
+type Card = {
+  src: string;
+  baseRotate: number;
+  baseX: number;
+  baseY: number;
+  w: string;
+  bg: string;
 };
-  useEffect(() => {
-    if (!sceneRef.current) return;
 
-    const isMobile = window.innerWidth < 768;
-    
-    const adjustedConcepts = conceptsData.map((c, idx) => {
-      const mobileX = (idx % 2 === 0 ? window.innerWidth * 0.25 : window.innerWidth * 0.75) + (Math.random() * 20 - 10);
-      const mobileY = (idx * (window.innerHeight / 8)) + 100;
-      return {
-        ...c,
-        radius: isMobile ? c.baseRadius * 0.5 : c.baseRadius,
-        x: isMobile ? mobileX : c.x,
-        y: isMobile ? mobileY : c.y
-      };
+const initialCards: Card[] = [
+  { src: galleryImages[0], baseRotate: -24, baseX: -18, baseY: 4,  w: "w-[78vw] max-w-[340px] md:max-w-none md:w-[460px] lg:w-[520px]", bg: "#111111" },
+  { src: galleryImages[1], baseRotate: -12, baseX: -8,  baseY: -2, w: "w-[78vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[540px]", bg: "#F2E6A0" },
+  { src: galleryImages[4], baseRotate: 4,   baseX: 4,   baseY: -6, w: "w-[78vw] max-w-[340px] md:max-w-none md:w-[480px] lg:w-[540px]", bg: "#8F8573" },
+  { src: galleryImages[3], baseRotate: 15,  baseX: 12,  baseY: 6,  w: "w-[78vw] max-w-[340px] md:max-w-none md:w-[470px] lg:w-[530px]", bg: "#F2E6A0" },
+  { src: galleryImages[2], baseRotate: 7,   baseX: 0,   baseY: 0,  w: "w-[82vw] max-w-[355px] md:max-w-none md:w-[500px] lg:w-[560px]", bg: "#F5F5F2" },
+];
+
+const heroDescription =
+  "Linaje® es un estudio de diseño que construye marcas y experiencias digitales a través de movimiento, claridad y oficio atemporal. Trabajamos online, globalmente.";
+
+export default function Hero() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const collageRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+
+  const [hovered, setHovered] = useState(false);
+  // Orden dinámico del mazo para el efecto de barajeo
+  const [deckOrder, setDeckOrder] = useState([0, 1, 2, 3, 4]);
+  const [isShuffling, setIsShuffling] = useState(false);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+
+  const springX = useSpring(mouseX, { stiffness: 320, damping: 28, mass: 0.4 });
+  const springY = useSpring(mouseY, { stiffness: 320, damping: 28, mass: 0.4 });
+
+  // Efecto mago: rota el orden de las cartas del mazo
+  const triggerShuffle = () => {
+    if (isShuffling) return;
+    setIsShuffling(true);
+
+    // Pasa la carta de abajo al frente con animación fluida
+    setDeckOrder((prev) => {
+      const next = [...prev];
+      const last = next.pop()!;
+      next.unshift(last);
+      return next;
     });
-    
-    setConcepts(adjustedConcepts);
 
-    // --- MODO MOBILE: Animación CSS ligera sin bloqueo de scroll ---
-    if (isMobile) {
-      let animationFrameId: number;
-      
-      const mobileSpheres = adjustedConcepts.map(c => ({
-        x: c.x,
-        y: c.y,
-        vx: (Math.random() - 0.5) * 2.5,
-        vy: (Math.random() - 0.5) * 2.5,
-        radius: c.radius
-      }));
+    setTimeout(() => setIsShuffling(false), 450);
+  };
 
-      const updateMobilePhysics = () => {
-        const width = sceneRef.current?.clientWidth || window.innerWidth;
-        const height = sceneRef.current?.clientHeight || window.innerHeight;
-
-        mobileSpheres.forEach((sphere, i) => {
-          sphere.x += sphere.vx;
-          sphere.y += sphere.vy;
-
-          if (sphere.x - sphere.radius < 0 || sphere.x + sphere.radius > width) sphere.vx *= -1;
-          if (sphere.y - sphere.radius < 0 || sphere.y + sphere.radius > height) sphere.vy *= -1;
-
-          if (circleRefs.current[i]) {
-            circleRefs.current[i]!.style.transform = `translate(${sphere.x - sphere.radius}px, ${sphere.y - sphere.radius}px)`;
-          }
-        });
-
-        animationFrameId = requestAnimationFrame(updateMobilePhysics);
-      };
-
-      animationFrameId = requestAnimationFrame(updateMobilePhysics);
-
-      return () => {
-        cancelAnimationFrame(animationFrameId);
-      };
-    }
-
-    // --- MODO DESKTOP: Motor físico Matter.js ---
-    const Engine = Matter.Engine,
-          Runner = Matter.Runner,
-          Bodies = Matter.Bodies,
-          Composite = Matter.Composite,
-          Mouse = Matter.Mouse,
-          MouseConstraint = Matter.MouseConstraint;
-
-    const engine = Engine.create();
-    engine.world.gravity.y = 0; 
-    engine.world.gravity.x = 0;
-
-    const width = sceneRef.current.clientWidth;
-    const height = sceneRef.current.clientHeight;
-
-    const wallOptions = { isStatic: true, render: { visible: false } };
-    const walls = [
-      Bodies.rectangle(width / 2, -50, width, 100, wallOptions),
-      Bodies.rectangle(width / 2, height + 50, width, 100, wallOptions),
-      Bodies.rectangle(-50, height / 2, 100, height, wallOptions),
-      Bodies.rectangle(width + 50, height / 2, 100, height, wallOptions),
-    ];
-
-    const bodies = adjustedConcepts.map((c) => {
-      return Bodies.circle(c.x, c.y, c.radius, {
-        restitution: 0.95,
-        friction: 0.001,
-        frictionAir: 0.003,
-        density: 0.01,
+  // GSAP ScrollTrigger: fluidez parallax al bajar por el Hero
+  useGSAP(
+    () => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.1, // inercia suave vinculada al scroll
+        },
       });
-    });
 
-    Composite.add(engine.world, [...walls, ...bodies]);
+      // El mazo se eleva ligeramente y se abre al hacer scroll
+      tl.to(
+        collageRef.current,
+        {
+          y: -90,
+          scale: 0.94,
+          ease: "none",
+        },
+        0
+      );
 
-    const mouse = Mouse.create(sceneRef.current);
-    
-    const mouseConstraint = MouseConstraint.create(engine, {
-      mouse: mouse,
-      constraint: {
-        stiffness: 0.6,
-        render: { visible: false },
-      },
-    });
+      // La tipografía gigante baja y se suaviza dando profundidad
+      tl.to(
+        titleRef.current,
+        {
+          y: 65,
+          opacity: 0.85,
+          ease: "none",
+        },
+        0
+      );
+    },
+    { scope: sectionRef }
+  );
 
-    // Sensibilidad inmediata al primer click en Desktop
-    let clickStartPosition = { x: 0, y: 0 };
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = collageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set(e.clientX - rect.left - rect.width / 2);
+    mouseY.set(e.clientY - rect.top - rect.height / 2);
+  };
 
-    Matter.Events.on(mouseConstraint, "mousedown", (event: any) => {
-      clickStartPosition = { x: event.mouse.position.x, y: event.mouse.position.y };
-    });
+  const handleMouseEnter = () => {
+    setHovered(true);
+    triggerShuffle();
+  };
 
-    Matter.Events.on(mouseConstraint, "mouseup", (event: any) => {
-      const clickedBody = mouseConstraint.body || event.source.body;
-      const currentPos = event.mouse.position;
-      const dx = currentPos.x - clickStartPosition.x;
-      const dy = currentPos.y - clickStartPosition.y;
-      const distanceMoved = Math.sqrt(dx * dx + dy * dy);
+  const handleMouseLeave = () => {
+    setHovered(false);
+  };
 
-      if (distanceMoved < 10) {
-        if (clickedBody) {
-          const bodyIndex = bodies.findIndex((b) => b === clickedBody);
-          if (bodyIndex !== -1 && adjustedConcepts[bodyIndex]) {
-            handleCircleAction(adjustedConcepts[bodyIndex].anchor);
-            return;
-          }
-        }
-
-        bodies.forEach((body, index) => {
-          const dxBody = currentPos.x - body.position.x;
-          const dyBody = currentPos.y - body.position.y;
-          const distToBody = Math.sqrt(dxBody * dxBody + dyBody * dyBody);
-
-          if (distToBody <= adjustedConcepts[index].radius) {
-            handleCircleAction(adjustedConcepts[index].anchor);
-          }
-        });
-      }
-    });
-
-    // @ts-ignore
-    mouse.element.removeEventListener("mousewheel", mouse.mousewheel);
-    // @ts-ignore
-    mouse.element.removeEventListener("DOMMouseScroll", mouse.mousewheel);
-
-    Composite.add(engine.world, mouseConstraint);
-
-    // Detección de Arrastre para inhibir click
-    Matter.Events.on(mouseConstraint, "startdrag", () => {
-      isDraggingRef.current = true;
-    });
-    Matter.Events.on(mouseConstraint, "enddrag", () => {
-      setTimeout(() => { isDraggingRef.current = false; }, 50);
-    });
-
-    const runner = Runner.create();
-    Runner.run(runner, engine);
-
-    // Repulsión Hover
-    Matter.Events.on(engine, "beforeUpdate", () => {
-      if (mouse.position.x !== 0 && mouse.position.y !== 0 && !mouseConstraint.body) {
-        bodies.forEach((body, i) => {
-          const dx = body.position.x - mouse.position.x;
-          const dy = body.position.y - mouse.position.y;
-          const distance = Math.sqrt(dx * dx + dy * dy);
-          const interactionRadius = adjustedConcepts[i].radius + 70;
-
-          if (distance < interactionRadius) {
-            const forceMagnitude = 0.003 * body.mass;
-            Matter.Body.applyForce(body, body.position, {
-              x: (dx / distance) * forceMagnitude,
-              y: (dy / distance) * forceMagnitude
-            });
-          }
-        });
-      }
-    });
-
-    // Sync CSS
-    Matter.Events.on(engine, "afterUpdate", () => {
-      bodies.forEach((body, i) => {
-        if (circleRefs.current[i] && adjustedConcepts[i]) {
-          const { x, y } = body.position;
-          const radius = adjustedConcepts[i].radius;
-          circleRefs.current[i]!.style.transform = `translate(${x - radius}px, ${y - radius}px)`;
-        }
-      });
-    });
-
-    // Impulso inicial
-    setTimeout(() => {
-      bodies.forEach((body) => {
-        const forceMagnitude = 0.05 * body.mass;
-        Matter.Body.applyForce(body, body.position, {
-          x: (Math.random() - 0.5) * forceMagnitude,
-          y: (Math.random() - 0.5) * forceMagnitude,
-        });
-      });
-    }, 100);
-
-    const interval = setInterval(() => {
-      bodies.forEach((body) => {
-        const forceMagnitude = 0.003 * body.mass;
-        Matter.Body.applyForce(body, body.position, {
-          x: (Math.random() - 0.5) * forceMagnitude,
-          y: (Math.random() - 0.5) * forceMagnitude,
-        });
-      });
-    }, 3000);
-
-    return () => {
-      clearInterval(interval);
-      Runner.stop(runner);
-      Engine.clear(engine);
-      Matter.Composite.clear(engine.world, false);
-    };
-  }, []);
+  const words = heroDescription.split(" ");
 
   return (
-    <section 
-      ref={sceneRef} 
-      className="relative w-full h-screen bg-white overflow-hidden touch-pan-y"
+    <section
+      ref={sectionRef}
+      id="hero"
+      className="relative w-full min-h-[100svh] bg-[#F5F5F2] text-[#111111] overflow-hidden pt-28 md:pt-28 flex flex-col justify-between"
     >
-      {/* CAPA DE TEXTO Y BOTÓN CENTRAL */}
-      <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none z-10">
-        <h1 className="font-zalando font-black text-[13vw] md:text-[7vw] lg:text-[8vw] leading-[0.85] text-black uppercase tracking-tighter mix-blend-normal mt-12 md:mt-0 px-4 w-full">
-          Nada <br />
-          Comunica <br />
-          Por <br />
-          Accidente
-        </h1>
-
-        {/* BOTÓN CTA CON CLICS ACTIVADOS */}
-        <div className="mt-8 md:mt-10 pointer-events-auto">
-          <a
-            href="#pricing"
-            className="inline-flex items-center justify-center px-8 py-4 bg-[#CCFF00] text-black font-extrabold uppercase tracking-widest rounded-full text-sm md:text-base border border-black/10 hover:bg-black hover:text-[#CCFF00] hover:scale-105 active:scale-95 transition-all duration-300 shadow-[0_10px_25px_rgba(204,255,0,0.4)] cursor-pointer"
-          >
-            QUIERO MI DISEÑO
-          </a>
-        </div>
+      {/* Texto descriptivo con fade-in por palabra */}
+      <div className="relative z-20 px-4 md:px-8 w-full">
+        <p className="max-w-[320px] md:max-w-[430px] text-sm sm:text-base md:text-[18px] lg:text-[19px] leading-[1.45] text-[#111111] font-medium flex flex-wrap gap-x-[0.28em]">
+          {words.map((word, i) => (
+            <span key={i} className="overflow-hidden inline-block">
+              <motion.span
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.55,
+                  ease: easeOut,
+                  delay: 0.08 + i * 0.032,
+                }}
+                className="inline-block"
+              >
+                {word}
+              </motion.span>
+            </span>
+          ))}
+        </p>
       </div>
 
-     {concepts.map((c, i) => {
-        if (!c.radius) return null;
-        
-        return (
-          <div
-            key={c.id}
-            ref={(el) => {
-              circleRefs.current[i] = el;
-            }}
-            role="button"
-            onClick={() => handleCircleAction(c.anchor)}
-            onTouchStart={(e) => {
-              const touch = e.touches[0];
-              touchStartPosRef.current = { x: touch.clientX, y: touch.clientY };
-            }}
-            onTouchEnd={(e) => {
-              const touch = e.changedTouches[0];
-              const dx = touch.clientX - touchStartPosRef.current.x;
-              const dy = touch.clientY - touchStartPosRef.current.y;
-              const distance = Math.sqrt(dx * dx + dy * dy);
+      {/* Collage central interactivo con efecto mago/barajeo */}
+     <div
+  ref={collageRef}
+  className="relative md:absolute md:inset-0 flex items-center justify-center z-10 pointer-events-auto my-2 md:my-0 will-change-transform"
+  onMouseMove={handleMouseMove}
+  onMouseEnter={handleMouseEnter}
+  onMouseLeave={handleMouseLeave}
+>
+  <a
+  href="#trabajos"
+  aria-label="Ver trabajos"
+  className={`relative flex items-center justify-center w-full h-[410px] sm:h-[440px] md:w-[640px] md:h-[620px] md:translate-y-[8%] ${
+    hovered ? "md:cursor-none" : "cursor-pointer"
+  }`}
+>
+          {initialCards.map((card, i) => {
+            // Posición actual en el mazo según deckOrder (0 = fondo, 4 = frente)
+            const slotIndex = deckOrder.indexOf(i);
+            const slot = initialCards[slotIndex];
+            const isFront = slotIndex === initialCards.length - 1;
+            const offset = slotIndex - 2;
 
-              if (distance < 8) {
-                e.preventDefault();
-                handleCircleAction(c.anchor);
-              }
+            return (
+              <motion.div
+                key={i}
+                initial={{
+                  opacity: 0,
+                  y: 120,
+                  x: "0%",
+                  rotate: 0,
+                  scale: 0.85,
+                }}
+                animate={{
+                  opacity: 1,
+                  scale: hovered && isFront ? 1.04 : 1,
+                  x: hovered
+                    ? `${slot.baseX + offset * 10}%`
+                    : `${slot.baseX}%`,
+                  y: hovered
+                    ? `${slot.baseY + (slotIndex % 2 === 0 ? -5 : 5)}%`
+                    : `${slot.baseY}%`,
+                  rotate: hovered ? slot.baseRotate * 1.15 : slot.baseRotate,
+                }}
+                transition={{
+                  type: "spring",
+                  stiffness: 210,
+                  damping: 22,
+                  mass: 0.85,
+                  opacity: { duration: 0.5, ease: easeOut, delay: 0.07 * i },
+                }}
+                style={{
+                  backgroundColor: card.bg,
+                  zIndex: slotIndex + 1,
+                }}
+                className={`absolute ${card.w} aspect-[4/4.3] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.14)] will-change-transform`}
+              >
+                <img
+                  src={card.src}
+                  alt={`Trabajo ${i + 1}`}
+                  className="w-full h-full object-cover select-none"
+                  draggable={false}
+                />
+              </motion.div>
+            );
+          })}
+
+          {/* Cursor magnético en desktop (se encoge a un punto chico al salir) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.18 }}
+            animate={{
+              opacity: hovered ? 1 : 0,
+              scale: hovered ? 1 : 0.18,
             }}
-            className="absolute top-0 left-0 flex items-center justify-center rounded-full text-center cursor-pointer md:cursor-grab md:active:cursor-grabbing z-20 select-none touch-pan-y"
-            style={{
-              width: c.radius * 2,
-              height: c.radius * 2,
-              background: "radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.6) 0%, rgba(255, 255, 255, 0.05) 50%, transparent 80%)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              boxShadow: `
-                inset 20px 0 40px -15px rgba(255, 150, 200, 0.5),
-                inset -20px 0 40px -15px rgba(200, 255, 150, 0.5),
-                inset 0 -20px 40px -15px rgba(150, 220, 255, 0.5),
-                inset 0 20px 20px -10px rgba(255, 255, 255, 0.9),
-                0 20px 40px -10px rgba(0,0,0,0.1)
-              `,
-              border: "1px solid rgba(255, 255, 255, 0.4)",
-            }}
+            transition={{ duration: 0.28, ease: easeOut }}
+            style={{ x: springX, y: springY }}
+            className="hidden md:flex absolute z-20 w-20 h-20 rounded-full bg-[#111111] text-[#F5F5F2] items-center justify-center pointer-events-none shadow-2xl"
           >
-            <span className="text-black text-text-xs md:text-sm font-bold uppercase tracking-widest pointer-events-none px-4 whitespace-pre-wrap leading-relaxed drop-shadow-sm">
-              {c.text}
-            </span>
-          </div>
-        );
-      })}
+            <motion.svg
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              animate={{ opacity: hovered ? 1 : 0 }}
+              transition={{ duration: 0.18 }}
+            >
+              <path d="M5 12h14M13 6l6 6-6 6" />
+            </motion.svg>
+          </motion.div>
+        </a>
+      </div>
+
+      {/* Tipografía gigante abajo + Año/Ciudad */}
+      <div
+  ref={titleRef}
+  className="relative z-0 flex items-end justify-between w-full px-3 md:px-6 pb-2 md:pb-3 pointer-events-none select-none will-change-transform"
+>
+        <motion.h1
+    initial={{ opacity: 0, y: 100 }}
+    animate={{ opacity: 1, y: 0 }}
+    transition={{ duration: 1, ease: easeOut, delay: 0.3 }}
+    className="font-bold tracking-tighter text-[20vw] md:text-[17.8vw] leading-[0.9] md:leading-[0.76] text-[#111111] whitespace-nowrap md:-mb-[1.2vw]"
+  >
+    LINAJE®
+  </motion.h1>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: easeOut, delay: 0.45 }}
+          className="hidden md:flex flex-col items-end text-right shrink-0 pb-2"
+        >
+          <p className="text-xl lg:text-2xl font-bold tracking-tight text-[#111111]">
+            © 2018–26
+          </p>
+          <p className="text-xs font-medium uppercase tracking-wide text-black/45 mt-1">
+            Santiago, CL
+          </p>
+        </motion.div>
+      </div>
     </section>
   );
 }

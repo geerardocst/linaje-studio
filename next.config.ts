@@ -1,5 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  devIndicators: false,
   eslint: {
     ignoreDuringBuilds: true,
   },
@@ -12,17 +13,18 @@ const nextConfig = {
     }
     return [
       {
+        // ...el resto de tu configuración
         source: "/(.*)",
         headers: [
           {
             key: "Content-Security-Policy",
             value: `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' https://www.mercadopago.com https://upload.uploadcare.com https://*.uploadcare.com https://*.ucarecdn.com;
+  script-src 'self' 'unsafe-inline'  https://upload.uploadcare.com https://*.uploadcare.com https://*.ucarecdn.com;
   style-src 'self' 'unsafe-inline';
-  img-src 'self' data: https://*.mercadopago.com https://*.ucarecdn.com https://*.uploadcare.com https://*.ucarecd.net;
+  img-src 'self' data:  https://*.ucarecdn.com https://*.uploadcare.com https://*.ucarecd.net;
   font-src 'self';
-  connect-src 'self' https://api.mercadopago.com https://upload.uploadcare.com https://*.uploadcare.com https://*.ucarecdn.com;
+  connect-src 'self'  https://upload.uploadcare.com https://*.uploadcare.com https://*.ucarecdn.com;
 `.replace(/\s+/g, ' ').trim(),
           },
           {

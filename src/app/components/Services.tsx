@@ -1,106 +1,174 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown } from 'lucide-react';
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
-const pillarsData = [
+type ServiceItem = {
+  number: string;
+  title: string;
+  description: string;
+  deliverables: string[];
+};
+
+const servicesData: ServiceItem[] = [
   {
-    id: "01",
-    title: "Branding e Identidad Visual",
-    summary: "Construimos los cimientos de autoridad para que el negocio no comunique por 'accidente'.",
-    subServices: [
-      { name: "Brand Strategy & Messaging", text: "Define el propósito y tono antes de publicar; evita subir contenido aleatorio." },
-      { name: "Visual Identity & Brand System", text: "Reglas gráficas que comunican autoridad y el nivel de precios que el negocio pretende cobrar." },
-      { name: "Design System & Governance", text: "Librería centralizada para que la marca sea consistente a medida que el negocio escala." }
-    ]
+    number: "01.",
+    title: "MARCA E IDENTIDAD VISUAL",
+    description:
+      "Construimos sistemas de identidad que dan claridad, carácter y distinción a tu negocio para que tus clientes te reconozcan y confíen desde el primer segundo.",
+    deliverables: [
+      "Estrategia de marca",
+      "Diseño de logotipo e isotipo",
+      "Sistema tipográfico y paleta de color",
+      "Manual de identidad visual",
+      "Aplicaciones y piezas base",
+    ],
   },
   {
-    id: "02",
-    title: "Sitios Web y Experiencia Digital",
-    summary: "Estructuramos ecosistemas digitales diseñados para guiar al usuario hacia la compra.",
-    subServices: [
-      { name: "UI / UX Design", text: "Ecosistemas web y apps intuitivas que facilitan el aterrizaje desde redes sociales." },
-      { name: "Conversion Rate Optimization (CRO)", text: "Optimización de embudos basada en datos para guiar al usuario hacia el cierre." },
-      { name: "Digital Product Design", text: "Prototipos SAAS o herramientas web priorizando la usabilidad y el valor real." }
-    ]
+    number: "02.",
+    title: "SITIOS WEB Y EXPERIENCIA DIGITAL",
+    description:
+      "Diseñamos sitios web y tiendas online intuitivas, rápidas y pensadas para convertir visitas en clientes reales en cualquier dispositivo.",
+    deliverables: [
+      "Diseño web a medida",
+      "Tiendas online (E-commerce)",
+      "Diseño de interfaz y experiencia de usuario",
+      "Animaciones e interacciones fluidas",
+      "Adaptación total a móviles",
+    ],
   },
   {
-    id: "03",
-    title: "Contenido para Redes Sociales",
-    summary: "Producción audiovisual y feed con intención comercial y alto valor percibido.",
-    subServices: [
-      { name: "Social Media & Feed Design", text: "Plantillas y estética que comunica orden y profesionalismo desde el primer segundo." },
-      { name: "Video Concept & Reels Direction", text: "Guiones con hooks y ritmo para retener la atención con intención comercial real." },
-      { name: "Motion Graphics & Video Editing", text: "Efectos y subtítulos estratégicos que elevan drásticamente el valor percibido." },
-      { name: "Corporate & Sales Collateral", text: "Componentes visuales para pauta y propuestas comerciales de alto impacto." }
-    ]
-  }
+    number: "03.",
+    title: "CONTENIDO PARA REDES SOCIALES",
+    description:
+      "Creamos dirección de arte y piezas estratégicas para detener el scroll, comunicar tu propuesta de valor y mantener una presencia coherente todo el mes.",
+    deliverables: [
+      "Dirección de arte y línea gráfica",
+      "Diseño de publicaciones y carruseles",
+      "Piezas en movimiento y video corto",
+      "Plantillas editables para tu equipo",
+      "Calendario visual estratégico",
+    ],
+  },
 ];
 
+const easeOut = [0.22, 1, 0.36, 1] as const;
+
 export default function Services() {
-  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
 
-  // ESCUCHA DEL EVENTO DESDE EL HERO
-  useEffect(() => {
-    const handleOpenPillar = (e: Event) => {
-      const customEvent = e as CustomEvent<{ index: number }>;
-      if (customEvent.detail && typeof customEvent.detail.index === 'number') {
-        setActiveIndex(customEvent.detail.index);
-      }
-    };
-
-    window.addEventListener("openPillar", handleOpenPillar);
-    return () => {
-      window.removeEventListener("openPillar", handleOpenPillar);
-    };
-  }, []);
+  const toggleItem = (index: number) => {
+    setOpenIndex((prev) => (prev === index ? null : index));
+  };
 
   return (
-    // Agregamos id="servicios" para que funcione el scrollIntoView del Hero
-    <section id="servicios" className="w-full bg-black text-white py-32 px-6 md:px-12 border-t border-white/5 scroll-mt-20">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-16">
-        
-        <div className="md:col-span-5 relative">
-          <div className="md:sticky md:top-40">
-            <h2 className="text-5xl md:text-7xl font-black uppercase tracking-tighter leading-[0.9]">
-              Nuestra <br /> <span className="text-[#CCFF00]">Expertise.</span>
-            </h2>
-            <p className="mt-6 text-zinc-400 text-lg max-w-sm">
-              Haz clic en cada pilar para descubrir cómo transformamos la comunicación en una herramienta de venta estratégica.
-            </p>
-          </div>
-        </div>
+    <section
+      id="servicios"
+      className="relative w-full bg-[#FFFFFF] text-[#111111] py-24 md:py-36 px-5 md:px-10"
+    >
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        {/* Columna Izquierda: Título con barra verde lima */}
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.7, ease: easeOut }}
+          className="lg:col-span-5 lg:sticky lg:top-28"
+        >
+          <h2 className="text-4xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter leading-[0.98] text-[#111111]">
+            <span className="block mb-1">NUESTRAS</span>
+            <span className="inline-block bg-[#CCFF00] text-[#111111] px-2.5 py-0.5 mb-1">
+              ÁREAS DE
+            </span>
+            <br />
+            <span className="inline-block bg-[#CCFF00] text-[#111111] px-2.5 py-0.5">
+              TRABAJO.
+            </span>
+          </h2>
 
-        <div className="md:col-span-7 flex flex-col">
-          {pillarsData.map((pillar, index) => {
-            const isActive = activeIndex === index;
+          <p className="mt-6 max-w-sm text-sm sm:text-base leading-relaxed text-[#111111]/70">
+            Haz clic en cada pilar para descubrir cómo transformamos la
+            comunicación en una herramienta de venta estratégica.
+          </p>
+        </motion.div>
+
+        {/* Columna Derecha: Acordeón minimalista */}
+        <div className="lg:col-span-7 border-t border-black/15">
+          {servicesData.map((service, index) => {
+            const isOpen = openIndex === index;
+
             return (
-              <div 
-                key={pillar.id} 
-                className={`group border-b border-white/10 py-10 first:pt-0 last:border-0 cursor-pointer`}
-                onClick={() => setActiveIndex(isActive ? null : index)}
+              <div
+                key={service.number}
+                className="border-b border-black/15"
               >
-                <div className="flex justify-between items-center gap-6">
-                  <div className="flex gap-4 md:gap-6 items-baseline">
-                    <span className={`font-bold text-sm tracking-widest ${isActive ? 'text-[#CCFF00]' : 'text-zinc-600'}`}>{pillar.id}.</span>
-                    <h3 className={`text-2xl md:text-4xl font-bold uppercase transition-colors ${isActive ? 'text-[#CCFF00]' : 'text-white'}`}>{pillar.title}</h3>
+                <button
+                  onClick={() => toggleItem(index)}
+                  className="w-full py-7 md:py-9 flex items-start justify-between gap-4 text-left group cursor-pointer focus:outline-none"
+                  aria-expanded={isOpen}
+                >
+                  <div className="flex items-baseline gap-4 md:gap-6">
+                    <span className="text-xs md:text-sm font-bold text-black/40 tabular-nums shrink-0">
+                      {service.number}
+                    </span>
+                    <h3
+                      className={`text-2xl sm:text-3xl md:text-4xl font-black uppercase tracking-tight leading-[1.05] transition-colors ${
+                        isOpen
+                          ? "text-[#111111]"
+                          : "text-[#111111]/85 group-hover:text-[#111111]"
+                      }`}
+                    >
+                      {service.title}
+                    </h3>
                   </div>
-                  <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }}>
-                    <ChevronDown size={32} className={isActive ? 'text-[#CCFF00]' : 'text-zinc-600'} />
-                  </motion.div>
-                </div>
 
-                <AnimatePresence>
-                  {isActive && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: "circOut" }}>
-                      <div className="flex flex-col gap-8 mt-10 md:pl-[3.25rem]">
-                        {pillar.subServices.map((sub, i) => (
-                          <div key={i} className="flex flex-col gap-2 border-l-2 border-[#CCFF00]/30 pl-6">
-                            <h4 className="text-white text-lg font-bold uppercase">{sub.name}</h4>
-                            <p className="text-zinc-400 text-base md:text-lg">{sub.text}</p>
-                          </div>
-                        ))}
+                  {/* Flecha animada */}
+                  <motion.span
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={{ duration: 0.35, ease: easeOut }}
+                    className={`mt-2 w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                      isOpen
+                        ? "bg-[#CCFF00] text-[#111111]"
+                        : "bg-transparent text-[#111111]/50 group-hover:text-[#111111]"
+                    }`}
+                  >
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </motion.span>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: "auto", opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.4, ease: easeOut }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pl-9 md:pl-12 pb-8 md:pb-10 pr-4 space-y-5">
+                        <p className="text-sm sm:text-base leading-relaxed text-[#111111]/75 max-w-xl">
+                          {service.description}
+                        </p>
+
+                        <ul className="flex flex-wrap gap-2 pt-1">
+                          {service.deliverables.map((item, i) => (
+                            <li
+                              key={i}
+                              className="text-xs font-semibold text-[#111111] bg-[#F5F5F2] border border-black/10 px-3.5 py-1.5 rounded-full"
+                            >
+                              {item}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     </motion.div>
                   )}

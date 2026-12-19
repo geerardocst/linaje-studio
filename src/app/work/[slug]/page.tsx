@@ -22,8 +22,6 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
   
   // Calcular cuál es el siguiente proyecto (si es el último, vuelve al primero)
   const nextProject = projectsData[(currentIndex + 1) % projectsData.length];
-  
-  
 
   return (
     <main className="w-full bg-[#FAFAFA] min-h-screen text-black">
@@ -60,29 +58,28 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         </div>
       </section>
 
-         {/* Imagen Principal (Hero) - Video o Imagen */}
-     {/* Imagen Principal (Hero) - Video o Imagen */}
-<section className="w-full py-12 px-4 md:px-12">
-  <div className="w-full h-[50vh] md:h-[80vh] rounded-2xl overflow-hidden relative bg-gray-200">
-    {project.videoUrl ? (
-      <video
-        src={project.videoUrl}
-        className="w-full h-full object-cover"
-        autoPlay
-        muted
-        loop
-        playsInline
-        poster={project.heroImage || project.thumbnail}
-      />
-    ) : (
-      <img
-        src={project.heroImage || project.thumbnail}
-        alt={project.title}
-        className="w-full h-full object-cover"
-      />
-    )}
-  </div>
-</section>
+      {/* Imagen Principal (Hero) - Video o Imagen */}
+      <section className="w-full py-12 px-4 md:px-12">
+        <div className="w-full h-[50vh] md:h-[80vh] rounded-2xl overflow-hidden relative bg-gray-200">
+          {project.videoUrl ? (
+            <video
+              src={project.videoUrl}
+              className="w-full h-full object-cover"
+              autoPlay
+              muted
+              loop
+              playsInline
+              poster={project.heroImage || project.thumbnail}
+            />
+          ) : (
+            <img
+              src={project.heroImage || project.thumbnail}
+              alt={project.title}
+              className="w-full h-full object-cover"
+            />
+          )}
+        </div>
+      </section>
 
       {/* Descripción / El Desafío */}
       <section className="max-w-7xl mx-auto px-6 md:px-12 py-24">
@@ -113,9 +110,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         </div>
       </section>
 
-      {/* ========================================================= */}
       {/* GALERÍA DE REELS / VIDEO ADS (Formatos Verticals 9:16) */}
-      {/* ========================================================= */}
       {project.reels && project.reels.length > 0 && (
         <section className="w-full px-4 md:px-12 pb-24 max-w-7xl mx-auto">
           <h3 className="text-xs font-bold uppercase tracking-widest text-gray-400 mb-8">
@@ -149,9 +144,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         </section>
       )}
 
-      {/* ========================================================= */}
       {/* GALERÍA HÍBRIDA (Maneja tanto strings como objetos de redes) */}
-      {/* ========================================================= */}
       {project.gallery && project.gallery.length > 0 && (
         <section className="w-full max-w-[1400px] mx-auto px-6 md:px-12 py-12">
           <h3 className="text-2xl md:text-4xl font-black uppercase mb-8 text-black">
@@ -160,7 +153,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-6">
             {project.gallery.map((item, index) => {
-              // 1. Si es un objeto complejo (Caso "Contenido para Redes")
+              // 1. Si es un objeto complejo
               if (typeof item === 'object' && item !== null) {
                 const galleryObj = item as GalleryItem;
                 return (
@@ -190,7 +183,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
                 );
               }
 
-              // 2. Si es una URL simple en string (Caso Mytoli, Procrecer, Konabil)
+              // 2. Si es una URL simple en string
               return (
                 <div 
                   key={index} 

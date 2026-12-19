@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "auteur": {
+      "source": "agiwhitelist/auteur",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "0eb5a15560d7b928c4aee42f1188915e3681aaae58ee84ee7924f4f54ac6f6f6"
+    }
+  }
+}
